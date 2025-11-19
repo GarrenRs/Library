@@ -1,0 +1,162 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}الإحصائيات{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">الإحصائيات</h1>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-book display-4 text-primary mb-2"></i>
+                    <h5 class="card-title">إجمالي الكتب</h5>
+                    <p class="card-text display-6">{{ total_books }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-grid display-4 text-success mb-2"></i>
+                    <h5 class="card-title">الفئات</h5>
+                    <p class="card-text display-6">{{ total_categories }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-eye display-4 text-info mb-2"></i>
+                    <h5 class="card-title">المشاهدات</h5>
+                    <p class="card-text display-6">{{ total_views }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-download display-4 text-warning mb-2"></i>
+                    <h5 class="card-title">التحميلات</h5>
+                    <p class="card-text display-6">{{ total_downloads }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Books -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">أحدث الكتب المضافة</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الكتاب</th>
+                                    <th>الفئة</th>
+                                    <th>تاريخ الإضافة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in most_viewed_books %}
+                                <tr>
+                                    <td>
+                                        <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                             alt="{{ book.title }}" class="me-2" style="width: 30px; height: 40px; object-fit: cover;">
+                                        {{ book.title }}
+                                    </td>
+                                    <td>{{ book.category.name }}</td>
+                                    <td>{{ book.created_at.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">الكتب الأكثر مشاهدة</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الكتاب</th>
+                                    <th>المشاهدات</th>
+                                    <th>التحميلات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in most_viewed_books %}
+                                <tr>
+                                    <td>
+                                        <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                             alt="{{ book.title }}" class="me-2" style="width: 30px; height: 40px; object-fit: cover;">
+                                        {{ book.title }}
+                                    </td>
+                                    <td>{{ book.views }}</td>
+                                    <td>{{ book.downloads }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Downloaded Books -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">الكتب الأكثر تحميلاً</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الكتاب</th>
+                                    <th>الفئة</th>
+                                    <th>التحميلات</th>
+                                    <th>المشاهدات</th>
+                                    <th>تاريخ الإضافة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in most_downloaded_books %}
+                                <tr>
+                                    <td>
+                                        <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                             alt="{{ book.title }}" class="me-2" style="width: 30px; height: 40px; object-fit: cover;">
+                                        {{ book.title }}
+                                    </td>
+                                    <td>{{ book.category.name }}</td>
+                                    <td>{{ book.downloads }}</td>
+                                    <td>{{ book.views }}</td>
+                                    <td>{{ book.created_at.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}مظهر الموقع{% endblock %}
+
+{% block styles %}
+<style>
+.preview-box {
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.preview-box button {
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    margin: 0.5rem 0;
+}
+
+.preview-box hr.divider {
+    margin: 1rem 0;
+    border: none;
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.preview-box small {
+    display: block;
+    color: #6c757d;
+    text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">مظهر الموقع</h1>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">إعدادات المظهر</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ url_for('admin_appearance') }}">
+                        <div class="mb-3">
+                            <label for="siteName" class="form-label">اسم الموقع</label>
+                            <input type="text" class="form-control" id="siteName" name="site_name" value="{{ settings.site_name if settings else '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="siteDescription" class="form-label">وصف الموقع</label>
+                            <textarea class="form-control" id="siteDescription" name="site_description" rows="3">{{ settings.site_description if settings else '' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="primaryColor" class="form-label">اللون الرئيسي</label>
+                            <input type="color" class="form-control form-control-color" id="primaryColor" name="primary_color" value="{{ settings.primary_color if settings else '#0d6efd' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="secondaryColor" class="form-label">اللون الثانوي</label>
+                            <input type="color" class="form-control form-control-color" id="secondaryColor" name="secondary_color" value="{{ settings.secondary_color if settings else '#6c757d' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="footerText" class="form-label">نص التذييل</label>
+                            <input type="text" class="form-control" id="footerText" name="footer_text" value="{{ settings.footer_text if settings else '' }}">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">معاينة المظهر</h5>
+                </div>
+                <div class="card-body">
+                    <div class="preview-box p-3 border rounded">
+                        <h3 id="previewSiteName">{{ settings.site_name if settings else 'اسم الموقع' }}</h3>
+                        <p id="previewDescription">{{ settings.site_description if settings else 'وصف الموقع' }}</p>
+                        <button class="btn" style="background-color: {{ settings.primary_color if settings else '#0d6efd' }}; color: white;">زر تجريبي</button>
+                        <hr class="divider">
+                        <small id="previewFooter">{{ settings.footer_text if settings else 'نص التذييل' }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update preview when form fields change
+    document.getElementById('siteName').addEventListener('input', function(e) {
+        document.getElementById('previewSiteName').textContent = e.target.value || 'اسم الموقع';
+    });
+    
+    document.getElementById('siteDescription').addEventListener('input', function(e) {
+        document.getElementById('previewDescription').textContent = e.target.value || 'وصف الموقع';
+    });
+    
+    document.getElementById('primaryColor').addEventListener('input', function(e) {
+        document.querySelector('.preview-box .btn').style.backgroundColor = e.target.value;
+    });
+    
+    document.getElementById('footerText').addEventListener('input', function(e) {
+        document.getElementById('previewFooter').textContent = e.target.value || 'نص التذييل';
+    });
+});
+</script>
+{% endblock %}

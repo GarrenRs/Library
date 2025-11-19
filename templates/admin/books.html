@@ -1,0 +1,424 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}إدارة الكتب - لوحة التحكم{% endblock %}
+
+{% block page_title %}إدارة الكتب{% endblock %}
+
+{% block extra_css %}
+<style>
+    .book-cover {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s;
+    }
+    
+    .book-cover:hover {
+        transform: scale(1.5);
+        z-index: 10;
+    }
+    
+    .stats-badge {
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.65rem;
+    }
+    
+    .stats-badge i {
+        margin-left: 0.35rem;
+    }
+    
+    .actions-column {
+        width: 130px;
+    }
+    
+    .search-container {
+        position: relative;
+        max-width: 300px;
+    }
+    
+    .search-container i {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaa;
+    }
+    
+    .search-input {
+        padding-left: 35px;
+        border-radius: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h5 class="mb-0"><i class="fas fa-book me-2"></i> جميع الكتب ({{ books|length }})</h5>
+                <p class="text-muted mb-0">إدارة جميع الكتب المتاحة في المكتبة</p>
+            </div>
+            <div class="d-flex mt-3 mt-md-0">
+                <div class="search-container me-2">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="bookSearch" class="form-control search-input" placeholder="بحث عن كتاب...">
+                </div>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBookModal">
+                    <i class="fas fa-plus me-1"></i>
+                    إضافة كتاب جديد
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Books Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">قائمة الكتب</h5>
+        <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary active" id="viewAll">الكل</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="viewPopular">الأكثر تحميلاً</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="viewRecent">الأحدث</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="booksTable">
+                <thead>
+                    <tr>
+                        <th>الغلاف</th>
+                        <th>العنوان</th>
+                        <th>الفئة</th>
+                        <th>الإحصائيات</th>
+                        <th>تاريخ الإضافة</th>
+                        <th class="actions-column">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>
+                            {% if book.cover_image %}
+                            <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                 alt="{{ book.title }}" class="book-cover">
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light book-cover">
+                                <i class="fas fa-book text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <h6 class="mb-1">{{ book.title }}</h6>
+                            <span class="text-muted small">{{ book.description|truncate(50) }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ book.category.name }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info stats-badge">
+                                <i class="fas fa-eye"></i> {{ book.views }}
+                            </span>
+                            <span class="badge bg-success stats-badge">
+                                <i class="fas fa-download"></i> {{ book.downloads }}
+                            </span>
+                        </td>
+                        <td>{{ book.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-sm btn-outline-primary" target="_blank" title="عرض">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-info edit-book" data-book-id="{{ book.id }}" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-book" data-book-id="{{ book.id }}" title="حذف">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Book Modal -->
+<div class="modal fade" id="addBookModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إضافة كتاب جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('admin_add_book') }}" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">عنوان الكتاب</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">وصف الكتاب</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" class="form-label">الفئة</label>
+                        <select class="form-select" id="category" name="category_id" required>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="cover_image" class="form-label">صورة الغلاف</label>
+                                <input type="file" class="form-control" id="cover_image" name="cover_image" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="pdf_file" class="form-label">ملف الكتاب (PDF)</label>
+                                <input type="file" class="form-control" id="pdf_file" name="pdf_file" accept=".pdf" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة الكتاب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Book Modal -->
+<div class="modal fade" id="editBookModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تعديل الكتاب</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editBookForm" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="edit_title" class="form-label">عنوان الكتاب</label>
+                        <input type="text" class="form-control" id="edit_title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_description" class="form-label">وصف الكتاب</label>
+                        <textarea class="form-control" id="edit_description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_category" class="form-label">الفئة</label>
+                        <select class="form-select" id="edit_category" name="category_id" required>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div id="current_cover" class="alert alert-info mb-2" style="display: none;"></div>
+                                <label for="edit_cover_image" class="form-label">صورة الغلاف جديدة</label>
+                                <input type="file" class="form-control" id="edit_cover_image" name="cover_image" accept="image/*">
+                                <small class="text-muted">اترك هذا الحقل فارغاً للاحتفاظ بالصورة الحالية</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div id="current_pdf" class="alert alert-info mb-2" style="display: none;"></div>
+                                <label for="edit_pdf_file" class="form-label">ملف PDF جديد</label>
+                                <input type="file" class="form-control" id="edit_pdf_file" name="pdf_file" accept=".pdf">
+                                <small class="text-muted">اترك هذا الحقل فارغاً للاحتفاظ بالملف الحالي</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Book search functionality
+    const searchInput = document.getElementById('bookSearch');
+    const booksTable = document.getElementById('booksTable');
+    const tableRows = booksTable.querySelectorAll('tbody tr');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        tableRows.forEach(row => {
+            const title = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const category = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+            
+            if (title.includes(searchTerm) || category.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+    
+    // Filter buttons functionality
+    const viewAllBtn = document.getElementById('viewAll');
+    const viewPopularBtn = document.getElementById('viewPopular');
+    const viewRecentBtn = document.getElementById('viewRecent');
+    
+    // Set active class for filter buttons
+    function setActiveButton(button) {
+        [viewAllBtn, viewPopularBtn, viewRecentBtn].forEach(btn => {
+            btn.classList.remove('active');
+        });
+        button.classList.add('active');
+    }
+    
+    // Show all books
+    viewAllBtn.addEventListener('click', function() {
+        setActiveButton(this);
+        tableRows.forEach(row => {
+            row.style.display = '';
+        });
+    });
+    
+    // Show most downloaded books
+    viewPopularBtn.addEventListener('click', function() {
+        setActiveButton(this);
+        
+        // Get all rows with their download counts
+        const rowsWithDownloads = Array.from(tableRows).map(row => {
+            const downloadsText = row.querySelector('.badge.bg-success').textContent.trim();
+            const downloads = parseInt(downloadsText.replace(/[^0-9]/g, ''), 10);
+            return { row, downloads };
+        });
+        
+        // Sort by downloads (descending)
+        rowsWithDownloads.sort((a, b) => b.downloads - a.downloads);
+        
+        // Hide all rows first
+        tableRows.forEach(row => {
+            row.style.display = 'none';
+        });
+        
+        // Show only top 10 or all if less than 10
+        const topCount = Math.min(10, rowsWithDownloads.length);
+        for (let i = 0; i < topCount; i++) {
+            rowsWithDownloads[i].row.style.display = '';
+        }
+    });
+    
+    // Show most recent books
+    viewRecentBtn.addEventListener('click', function() {
+        setActiveButton(this);
+        
+        // Get all rows with their dates
+        const rowsWithDates = Array.from(tableRows).map(row => {
+            const dateText = row.querySelector('td:nth-child(5)').textContent.trim();
+            const dateParts = dateText.split('-');
+            const date = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+            return { row, date };
+        });
+        
+        // Sort by date (descending)
+        rowsWithDates.sort((a, b) => b.date - a.date);
+        
+        // Hide all rows first
+        tableRows.forEach(row => {
+            row.style.display = 'none';
+        });
+        
+        // Show only most recent 10 or all if less than 10
+        const recentCount = Math.min(10, rowsWithDates.length);
+        for (let i = 0; i < recentCount; i++) {
+            rowsWithDates[i].row.style.display = '';
+        }
+    });
+    
+    // Handle Edit Book
+    document.querySelectorAll('.edit-book').forEach(button => {
+        button.addEventListener('click', function() {
+            const bookId = this.dataset.bookId;
+            const modal = document.querySelector('#editBookModal');
+            
+            // Show modal
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+            
+            // Fetch book data
+            fetch(`/admin/books/${bookId}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Update form fields
+                    document.getElementById('edit_title').value = data.title;
+                    document.getElementById('edit_description').value = data.description;
+                    document.getElementById('edit_category').value = data.category_id;
+                    
+                    // Update form action
+                    document.getElementById('editBookForm').action = `/admin/books/edit/${bookId}`;
+                    
+                    // Show current files
+                    const coverPreview = document.getElementById('current_cover');
+                    const pdfPreview = document.getElementById('current_pdf');
+                    
+                    if (data.cover_image) {
+                        coverPreview.innerHTML = `الغلاف الحالي: ${data.cover_image}`;
+                        coverPreview.style.display = 'block';
+                    } else {
+                        coverPreview.style.display = 'none';
+                    }
+                    
+                    if (data.pdf_file) {
+                        pdfPreview.innerHTML = `الملف الحالي: ${data.pdf_file}`;
+                        pdfPreview.style.display = 'block';
+                    } else {
+                        pdfPreview.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('حدث خطأ أثناء تحميل بيانات الكتاب');
+                });
+        });
+    });
+    
+    // Handle Delete Book
+    document.querySelectorAll('.delete-book').forEach(button => {
+        button.addEventListener('click', function() {
+            if (confirm('هل أنت متأكد من حذف هذا الكتاب؟')) {
+                const bookId = this.dataset.bookId;
+                fetch(`/admin/books/${bookId}/delete`, { method: 'POST' })
+                    .then(response => {
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            alert('حدث خطأ أثناء حذف الكتاب');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('حدث خطأ أثناء حذف الكتاب');
+                    });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

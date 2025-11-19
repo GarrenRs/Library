@@ -1,0 +1,386 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}إدارة الفئات - لوحة التحكم{% endblock %}
+
+{% block page_title %}إدارة الفئات{% endblock %}
+
+{% block extra_css %}
+<style>
+    .icon-preview {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 8px;
+        font-size: 1.2rem;
+        transition: all 0.3s;
+    }
+    
+    .icon-preview:hover {
+        transform: scale(1.1);
+        background-color: var(--secondary-color);
+    }
+    
+    .category-table th {
+        font-weight: 600;
+        vertical-align: middle;
+    }
+    
+    .category-table td {
+        vertical-align: middle;
+    }
+    
+    .category-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .category-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 30px;
+        background-color: rgba(var(--bs-success-rgb), 0.1);
+        color: var(--bs-success);
+        border-radius: 5px;
+        font-weight: 500;
+    }
+    
+    .modal-title {
+        font-weight: 600;
+    }
+    
+    .icon-selector-container {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .icon-option {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background-color: #f0f0f0;
+        color: #333;
+    }
+    
+    .icon-option:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    
+    .icon-option.selected {
+        background-color: var(--primary-color);
+        color: white;
+        box-shadow: 0 0 0 2px white, 0 0 0 4px var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h5 class="mb-0"><i class="fas fa-tags me-2"></i> فئات الكتب ({{ categories|length }})</h5>
+                <p class="text-muted mb-0">إدارة فئات الكتب المتاحة في المكتبة</p>
+            </div>
+            <button type="button" class="btn btn-primary mt-3 mt-md-0" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="fas fa-plus me-1"></i>
+                إضافة فئة جديدة
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">قائمة الفئات</h5>
+        <small class="text-muted">الفئات المستخدمة لتنظيم الكتب في المكتبة</small>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover category-table align-middle">
+                <thead>
+                    <tr>
+                        <th width="50">#</th>
+                        <th width="80">الأيقونة</th>
+                        <th>الاسم</th>
+                        <th>الوصف</th>
+                        <th width="100">عدد الكتب</th>
+                        <th width="150">تاريخ الإنشاء</th>
+                        <th width="150">الإجراءات</th>
+                    </tr>
+                </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td class="text-muted">{{ category.id }}</td>
+                    <td>
+                        <div class="icon-preview">
+                            {% if category.icon %}
+                                <i class="fas fa-{{ category.icon }}"></i>
+                            {% else %}
+                                <i class="fas fa-folder"></i>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="category-name">{{ category.name }}</span>
+                    </td>
+                    <td>
+                        <small>{{ category.description|truncate(100) }}</small>
+                    </td>
+                    <td>
+                        <span class="category-count">{{ category.books|length }}</span>
+                    </td>
+                    <td>
+                        <small class="text-muted">{{ category.created_at.strftime('%Y-%m-%d') }}</small>
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{{ url_for('category', category_id=category.id) }}" class="btn btn-sm btn-outline-primary" target="_blank" title="عرض الفئة">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ category.id }}" title="تعديل الفئة">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal{{ category.id }}" title="حذف الفئة">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Edit Category Modal -->
+                <div class="modal fade" id="editCategoryModal{{ category.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>تعديل الفئة</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="{{ url_for('admin_edit_category', category_id=category.id) }}" method="post">
+                                    <div class="mb-3">
+                                        <label for="name{{ category.id }}" class="form-label">الاسم</label>
+                                        <input type="text" class="form-control" id="name{{ category.id }}" name="name" value="{{ category.name }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="icon{{ category.id }}" class="form-label">الأيقونة</label>
+                                        <div class="input-group mb-2">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-{{ category.icon or 'folder' }}" id="iconPreview{{ category.id }}"></i>
+                                            </span>
+                                            <input type="text" class="form-control" id="icon{{ category.id }}" name="icon" value="{{ category.icon }}" placeholder="folder, book, tag, etc.">
+                                        </div>
+                                        <div class="icon-selector-container" id="iconSelector{{ category.id }}">
+                                            <div class="icon-option{% if category.icon == 'book' %} selected{% endif %}" data-icon="book"><i class="fas fa-book"></i></div>
+                                            <div class="icon-option{% if category.icon == 'folder' %} selected{% endif %}" data-icon="folder"><i class="fas fa-folder"></i></div>
+                                            <div class="icon-option{% if category.icon == 'tag' %} selected{% endif %}" data-icon="tag"><i class="fas fa-tag"></i></div>
+                                            <div class="icon-option{% if category.icon == 'bookmark' %} selected{% endif %}" data-icon="bookmark"><i class="fas fa-bookmark"></i></div>
+                                            <div class="icon-option{% if category.icon == 'graduation-cap' %} selected{% endif %}" data-icon="graduation-cap"><i class="fas fa-graduation-cap"></i></div>
+                                            <div class="icon-option{% if category.icon == 'atlas' %} selected{% endif %}" data-icon="atlas"><i class="fas fa-atlas"></i></div>
+                                            <div class="icon-option{% if category.icon == 'pen' %} selected{% endif %}" data-icon="pen"><i class="fas fa-pen"></i></div>
+                                            <div class="icon-option{% if category.icon == 'file-alt' %} selected{% endif %}" data-icon="file-alt"><i class="fas fa-file-alt"></i></div>
+                                            <div class="icon-option{% if category.icon == 'scroll' %} selected{% endif %}" data-icon="scroll"><i class="fas fa-scroll"></i></div>
+                                            <div class="icon-option{% if category.icon == 'journal-whills' %} selected{% endif %}" data-icon="journal-whills"><i class="fas fa-journal-whills"></i></div>
+                                            <div class="icon-option{% if category.icon == 'lightbulb' %} selected{% endif %}" data-icon="lightbulb"><i class="fas fa-lightbulb"></i></div>
+                                            <div class="icon-option{% if category.icon == 'feather' %} selected{% endif %}" data-icon="feather"><i class="fas fa-feather"></i></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="description{{ category.id }}" class="form-label">الوصف</label>
+                                        <textarea class="form-control" id="description{{ category.id }}" name="description" rows="3">{{ category.description }}</textarea>
+                                    </div>
+                                    <div class="text-end">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Category Modal -->
+                <div class="modal fade" id="deleteCategoryModal{{ category.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title"><i class="fas fa-trash me-2"></i>حذف الفئة</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="text-center mb-4">
+                                    <div class="icon-preview mb-3" style="width: 60px; height: 60px; margin: 0 auto; background-color: #dc3545;">
+                                        <i class="fas fa-exclamation-triangle fa-lg"></i>
+                                    </div>
+                                    <h5>هل أنت متأكد من حذف فئة "{{ category.name }}"؟</h5>
+                                </div>
+                                {% if category.books|length > 0 %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <strong>تحذير!</strong> هذه الفئة تحتوي على <span class="badge bg-warning text-dark">{{ category.books|length }}</span> كتاب. سيتم حذف جميع الكتب المرتبطة بهذه الفئة.
+                                </div>
+                                {% endif %}
+                                <p class="text-muted small">هذا الإجراء لا يمكن التراجع عنه.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                <a href="{{ url_for('admin_delete_category', category_id=category.id) }}" class="btn btn-danger">تأكيد الحذف</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>إضافة فئة جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('admin_add_category') }}" method="post" id="addCategoryForm">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">الاسم</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="اكتب اسم الفئة">
+                    </div>
+                    <div class="mb-3">
+                        <label for="icon" class="form-label">الأيقونة</label>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <i class="fas fa-folder" id="newIconPreview"></i>
+                            </span>
+                            <input type="text" class="form-control" id="icon" name="icon" placeholder="folder, book, tag, etc.">
+                        </div>
+                        <div class="icon-selector-container" id="newIconSelector">
+                            <div class="icon-option selected" data-icon="folder"><i class="fas fa-folder"></i></div>
+                            <div class="icon-option" data-icon="book"><i class="fas fa-book"></i></div>
+                            <div class="icon-option" data-icon="tag"><i class="fas fa-tag"></i></div>
+                            <div class="icon-option" data-icon="bookmark"><i class="fas fa-bookmark"></i></div>
+                            <div class="icon-option" data-icon="graduation-cap"><i class="fas fa-graduation-cap"></i></div>
+                            <div class="icon-option" data-icon="atlas"><i class="fas fa-atlas"></i></div>
+                            <div class="icon-option" data-icon="pen"><i class="fas fa-pen"></i></div>
+                            <div class="icon-option" data-icon="file-alt"><i class="fas fa-file-alt"></i></div>
+                            <div class="icon-option" data-icon="scroll"><i class="fas fa-scroll"></i></div>
+                            <div class="icon-option" data-icon="journal-whills"><i class="fas fa-journal-whills"></i></div>
+                            <div class="icon-option" data-icon="lightbulb"><i class="fas fa-lightbulb"></i></div>
+                            <div class="icon-option" data-icon="feather"><i class="fas fa-feather"></i></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">الوصف</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="اكتب وصفاً مختصراً لهذه الفئة"></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary">إضافة الفئة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to initialize the icon selector
+    function initializeIconSelector(selectorId, iconInputId, previewId) {
+        const iconOptions = document.querySelectorAll(`#${selectorId} .icon-option`);
+        const iconInput = document.getElementById(iconInputId);
+        const iconPreview = document.getElementById(previewId);
+        
+        // Initialize the input value with the selected icon
+        if (iconOptions.length > 0) {
+            const selectedOption = document.querySelector(`#${selectorId} .icon-option.selected`);
+            if (selectedOption) {
+                const iconName = selectedOption.dataset.icon;
+                iconInput.value = iconName;
+            }
+        }
+        
+        // Change selection when clicking on an option
+        iconOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove previous selection
+                iconOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                // Add current selection
+                this.classList.add('selected');
+                
+                // Update input and preview
+                const iconName = this.dataset.icon;
+                iconInput.value = iconName;
+                iconPreview.className = `fas fa-${iconName}`;
+            });
+        });
+        
+        // Update preview when input is changed manually
+        iconInput.addEventListener('input', function() {
+            const iconName = this.value.trim();
+            if (iconName) {
+                iconPreview.className = `fas fa-${iconName}`;
+                
+                // Update selection in visual selector
+                iconOptions.forEach(opt => {
+                    opt.classList.remove('selected');
+                    if (opt.dataset.icon === iconName) {
+                        opt.classList.add('selected');
+                    }
+                });
+            } else {
+                iconPreview.className = 'fas fa-folder';
+            }
+        });
+    }
+    
+    // Initialize icon selector for new category
+    initializeIconSelector('newIconSelector', 'icon', 'newIconPreview');
+    
+    // Initialize icon selectors for editing categories using data attributes
+    document.querySelectorAll('.icon-selector-container').forEach(container => {
+        const selectorId = container.id;
+        if (selectorId && selectorId !== 'newIconSelector') {
+            const categoryId = selectorId.replace('iconSelector', '');
+            const iconInputId = 'icon' + categoryId;
+            const previewId = 'iconPreview' + categoryId;
+            
+            if (document.getElementById(iconInputId) && document.getElementById(previewId)) {
+                initializeIconSelector(selectorId, iconInputId, previewId);
+            }
+        }
+    });
+    
+    // Validate form before submitting
+    document.getElementById('addCategoryForm').addEventListener('submit', function(event) {
+        const nameInput = document.getElementById('name');
+        if (nameInput.value.trim() === '') {
+            event.preventDefault();
+            nameInput.classList.add('is-invalid');
+            alert('يرجى إدخال اسم الفئة');
+        }
+    });
+});
+</script>
+{% endblock %}

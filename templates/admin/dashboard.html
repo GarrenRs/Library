@@ -1,0 +1,490 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}لوحة التحكم - مكتبة نجمة{% endblock %}
+
+{% block page_title %}لوحة التحكم{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        transition: all 0.3s;
+        border: none;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 2rem rgba(0,0,0,0.15);
+    }
+    
+    .stat-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .stat-card .icon-bg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background-color: rgba(255,255,255,0.2);
+    }
+    
+    .stat-card .card-footer {
+        background: rgba(0,0,0,0.1);
+        border-top: none;
+        padding: 0.75rem 1.5rem;
+    }
+    
+    .stat-card .card-footer a:hover {
+        opacity: 0.8;
+    }
+    
+    .quick-action {
+        border-radius: 10px;
+        transition: all 0.3s;
+        overflow: hidden;
+        height: 100%;
+    }
+    
+    .quick-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+    }
+    
+    .activity-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.1);
+        border: none;
+    }
+    
+    .activity-card .card-header {
+        background: linear-gradient(135deg, #234567, #345678);
+        color: white;
+        border-bottom: none;
+    }
+    
+    .welcome-banner {
+        background: linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-1">مرحباً بك في لوحة التحكم</h2>
+            <p class="mb-0">اليوم هو {{ today_date }} | آخر تسجيل دخول: {{ last_login }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin_settings') }}" class="btn btn-light btn-sm"><i class="fas fa-cog"></i> الإعدادات</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Statistics cards -->
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-gradient-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">إجمالي الكتب</h6>
+                        <h2 class="mb-0 display-5 fw-bold">{{ total_books }}</h2>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fas fa-book fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a href="{{ url_for('admin_books') }}" class="text-white text-decoration-none">عرض التفاصيل</a>
+                <i class="fas fa-angle-left"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-gradient-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">إجمالي التحميلات</h6>
+                        <h2 class="mb-0 display-5 fw-bold">{{ total_downloads }}</h2>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fas fa-download fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a href="{{ url_for('admin_statistics') }}" class="text-white text-decoration-none">عرض التفاصيل</a>
+                <i class="fas fa-angle-left"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-gradient-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">إجمالي المشاهدات</h6>
+                        <h2 class="mb-0 display-5 fw-bold">{{ total_views }}</h2>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fas fa-eye fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a href="{{ url_for('admin_statistics') }}" class="text-white text-decoration-none">عرض التفاصيل</a>
+                <i class="fas fa-angle-left"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-gradient-warning text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">المشتركون</h6>
+                        <h2 class="mb-0 display-5 fw-bold">{{ total_subscribers }}</h2>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a href="{{ url_for('admin_subscribers') }}" class="text-white text-decoration-none">عرض التفاصيل</a>
+                <i class="fas fa-angle-left"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card activity-card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i> إجراءات سريعة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_books') }}" class="btn btn-primary quick-action w-100 py-4">
+                            <div class="text-center">
+                                <div class="mb-3 d-inline-block p-3 rounded-circle" style="background-color: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-plus-circle fa-2x"></i>
+                                </div>
+                                <h5>إضافة كتاب جديد</h5>
+                                <p class="text-white-50 mb-0 small">أضف كتباً جديدة إلى المكتبة</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_categories') }}" class="btn btn-secondary quick-action w-100 py-4">
+                            <div class="text-center">
+                                <div class="mb-3 d-inline-block p-3 rounded-circle" style="background-color: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-tags fa-2x"></i>
+                                </div>
+                                <h5>إدارة الفئات</h5>
+                                <p class="text-white-50 mb-0 small">نظم وأضف فئات جديدة</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_settings') }}" class="btn btn-success quick-action w-100 py-4">
+                            <div class="text-center">
+                                <div class="mb-3 d-inline-block p-3 rounded-circle" style="background-color: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-palette fa-2x"></i>
+                                </div>
+                                <h5>تخصيص المظهر</h5>
+                                <p class="text-white-50 mb-0 small">غير ألوان ومظهر المكتبة</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_statistics') }}" class="btn btn-info quick-action w-100 py-4">
+                            <div class="text-center">
+                                <div class="mb-3 d-inline-block p-3 rounded-circle" style="background-color: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-chart-bar fa-2x"></i>
+                                </div>
+                                <h5>عرض الإحصائيات</h5>
+                                <p class="text-white-50 mb-0 small">تحليل أداء مكتبتك</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent activity -->
+<div class="row">
+    <div class="col-md-7 mb-4">
+        <div class="row">
+            <!-- Charts -->
+            <div class="col-12 mb-4">
+                <div class="card activity-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i> إحصائيات الأداء</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-light" id="downloadChartBtn" onclick="switchChart('downloads')">التحميلات</button>
+                            <button class="btn btn-sm btn-light" id="viewsChartBtn" onclick="switchChart('views')">المشاهدات</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="downloadsChartContainer">
+                            <canvas id="downloadsChart" height="250"></canvas>
+                        </div>
+                        <div id="viewsChartContainer" style="display: none;">
+                            <canvas id="viewsChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DB Status -->
+            <div class="col-12">
+                <div class="card activity-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-database me-2"></i> حالة قاعدة البيانات</h5>
+                        <button class="btn btn-sm btn-outline-light" onclick="refreshDBStats()">تحديث</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3 rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-hdd"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">حجم قاعدة البيانات</h6>
+                                        <span class="text-muted">{{ db_size|default('2.4 MB') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3 rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">حجم الملفات</h6>
+                                        <span class="text-muted">{{ files_size|default('245 MB') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-5 mb-4">
+        <div class="card activity-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-book me-2"></i> أحدث الكتب المضافة</h5>
+                <a href="{{ url_for('admin_books') }}" class="btn btn-sm btn-outline-light">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for book in recent_books|default([]) %}
+                    <div class="list-group-item d-flex align-items-center p-3">
+                        <img src="{{ book.cover }}" alt="{{ book.title }}" class="me-3 rounded" width="50" height="70">
+                        <div>
+                            <h6 class="mb-1">{{ book.title }}</h6>
+                            <p class="mb-0 small text-muted">أضيف {{ book.created_at }}</p>
+                        </div>
+                        <div class="ms-auto">
+                            <a href="{{ url_for('admin_edit_book', book_id=book.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-4">
+                        <div class="mb-3 text-muted">
+                            <i class="fas fa-book fa-3x"></i>
+                        </div>
+                        <h5>لا توجد كتب حديثة</h5>
+                        <p class="mb-2 text-muted">لم يتم إضافة أي كتب حتى الآن</p>
+                        <a href="{{ url_for('admin_add_book') }}" class="btn btn-primary btn-sm">إضافة كتاب جديد</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Sample data for charts - in a real app, this would come from the backend
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeCharts();
+        initializeTooltips();
+    });
+    
+    function initializeCharts() {
+        // Downloads chart
+        const downloadsCtx = document.getElementById('downloadsChart').getContext('2d');
+        const downloadsChart = new Chart(downloadsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                datasets: [{
+                    label: 'عدد التحميلات',
+                    data: [120, 190, 300, 250, 275, 400],
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgb(54, 162, 235)',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        padding: 10,
+                        titleFont: {
+                            size: 14
+                        },
+                        bodyFont: {
+                            size: 13
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Views chart
+        const viewsCtx = document.getElementById('viewsChart').getContext('2d');
+        const viewsChart = new Chart(viewsCtx, {
+            type: 'line',
+            data: {
+                labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                datasets: [{
+                    label: 'عدد المشاهدات',
+                    data: [320, 450, 600, 470, 550, 690],
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderColor: 'rgb(75, 192, 192)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#fff',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+    
+    // Switch between charts
+    function switchChart(chartType) {
+        const downloadsContainer = document.getElementById('downloadsChartContainer');
+        const viewsContainer = document.getElementById('viewsChartContainer');
+        const downloadsBtn = document.getElementById('downloadChartBtn');
+        const viewsBtn = document.getElementById('viewsChartBtn');
+        
+        if (chartType === 'downloads') {
+            downloadsContainer.style.display = 'block';
+            viewsContainer.style.display = 'none';
+            downloadsBtn.classList.remove('btn-outline-light');
+            downloadsBtn.classList.add('btn-light');
+            viewsBtn.classList.remove('btn-light');
+            viewsBtn.classList.add('btn-outline-light');
+        } else {
+            downloadsContainer.style.display = 'none';
+            viewsContainer.style.display = 'block';
+            viewsBtn.classList.remove('btn-outline-light');
+            viewsBtn.classList.add('btn-light');
+            downloadsBtn.classList.remove('btn-light');
+            downloadsBtn.classList.add('btn-outline-light');
+        }
+    }
+    
+    // Initialize tooltips
+    function initializeTooltips() {
+        // Use Bootstrap 5 tooltips if available
+        if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+    }
+    
+    // Refresh database stats
+    function refreshDBStats() {
+        // In a real app, this would make an AJAX call to the backend
+        // For now, just show a simple animation
+        const dbSizeEl = document.querySelector('.col-6:first-child .text-muted');
+        const filesSizeEl = document.querySelector('.col-6:last-child .text-muted');
+        
+        if (dbSizeEl && filesSizeEl) {
+            dbSizeEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            filesSizeEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            setTimeout(() => {
+                dbSizeEl.textContent = '2.4 MB';
+                filesSizeEl.textContent = '245 MB';
+            }, 1500);
+        }
+    }
+</script>
+{% endblock %}

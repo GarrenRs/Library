@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - {{ settings.site_name }}{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<div class="book-header-banner text-white py-4 mb-5 rounded shadow-sm" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color))">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-3">{{ book.title }}</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-white opacity-75 hover-opacity-100"><i class="bi bi-house-door ms-1"></i>الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('category', category_id=book.category.id) }}" class="text-white opacity-75 hover-opacity-100"><i class="bi bi-{{ book.category.icon }} ms-1"></i>{{ book.category.name }}</a></li>
+                <li class="breadcrumb-item active text-white">{{ book.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container">
+    
+    <div class="row gx-5">
+        <!-- Book Cover -->
+        <div class="col-lg-4 col-md-5 mb-4 mb-md-0">
+            <div class="position-sticky" style="top: 2rem;">
+                <!-- Book Cover Card -->
+                <div class="card cover-card border-0 mb-4 shadow-effect">
+                    <div class="book-cover-container hover-zoom">
+                        <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                             class="img-fluid rounded-top" alt="{{ book.title }}">
+                        <div class="book-cover-overlay">
+                            <div class="overlay-content">
+                                <span class="badge bg-accent mb-2">{{ book.category.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-grid gap-3">
+                            <a href="{{ url_for('download_book', book_id=book.id) }}" 
+                               class="btn btn-primary btn-lg download-btn shadow-sm">
+                                <i class="bi bi-download me-2"></i>
+                                تحميل الكتاب
+                            </a>
+                            <a href="{{ url_for('category', category_id=book.category.id) }}" 
+                               class="btn btn-outline-primary category-btn">
+                                <i class="bi bi-{{ book.category.icon }} me-2"></i>
+                                كتب {{ book.category.name }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Card -->
+                <div class="card stats-card mb-4 shadow-effect">
+                    <div class="card-header bg-gradient-dark border-0 py-3">
+                        <h5 class="card-title fw-bold text-light mb-0">
+                            <i class="bi bi-graph-up-arrow ms-2 text-accent"></i>
+                            إحصائيات الكتاب
+                        </h5>
+                    </div>
+                    <div class="card-body py-4">
+                        <div class="row g-0 text-center">
+                            <div class="col-6 stat-item">
+                                <div class="stat-icon-container mx-auto mb-2">
+                                    <i class="bi bi-eye-fill stat-icon"></i>
+                                </div>
+                                <h3 class="mb-0 text-light counter-value">{{ book.views }}</h3>
+                                <p class="text-secondary mb-0">مشاهدة</p>
+                            </div>
+                            <div class="col-6 stat-item">
+                                <div class="stat-icon-container mx-auto mb-2">
+                                    <i class="bi bi-download stat-icon"></i>
+                                </div>
+                                <h3 class="mb-0 text-light counter-value">{{ book.downloads }}</h3>
+                                <p class="text-secondary mb-0">تحميل</p>
+                            </div>
+                        </div>
+                        
+                        {% if book.size_bytes %}
+                        <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                            <div class="file-info-container">
+                                <span class="badge bg-primary-subtle text-light py-2 px-3 rounded-pill">
+                                    <i class="bi bi-file-earmark-pdf-fill ms-1"></i>
+                                    {% if book.size_bytes < 1024 * 1024 %}
+                                        {{ (book.size_bytes / 1024) | round }} KB
+                                    {% else %}
+                                        {{ (book.size_bytes / (1024 * 1024)) | round(1) }} MB
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Book Details -->
+        <div class="col-lg-8 col-md-7">
+            <div class="book-details-container">
+                <!-- Metadata Card -->
+                <div class="card mb-4 book-meta-card shadow-effect">
+                    <div class="card-body p-4">
+                        <!-- Author & Date -->
+                        <div class="row mb-4">
+                            {% if book.author %}
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <div class="d-flex align-items-center meta-item">
+                                    <div class="meta-icon-container me-3">
+                                        <i class="bi bi-person-fill meta-icon"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-secondary mb-1">المؤلف</h6>
+                                        <p class="text-light fs-5 mb-0">{{ book.author }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center meta-item">
+                                    <div class="meta-icon-container me-3">
+                                        <i class="bi bi-calendar3 meta-icon"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-secondary mb-1">تاريخ الإضافة</h6>
+                                        <p class="text-light fs-5 mb-0">{{ book.created_at.strftime('%Y-%m-%d') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Category Badge -->
+                        <div class="category-badge-container mb-4">
+                            <span class="badge category-badge">
+                                <i class="bi bi-{{ book.category.icon }} me-1"></i>
+                                {{ book.category.name }}
+                            </span>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="book-description-container mt-4 pt-4 border-top border-secondary border-opacity-25">
+                            <h5 class="fw-bold text-light mb-3">
+                                <i class="bi bi-info-circle ms-2 text-accent"></i>
+                                وصف الكتاب
+                            </h5>
+                            <div class="book-description">
+                                <p class="text-light">{{ book.description }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Newsletter Subscription -->
+                <div class="card mb-4 newsletter-card shadow-effect">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-lg-3 text-center mb-4 mb-lg-0">
+                                <div class="newsletter-icon-container">
+                                    <i class="bi bi-envelope-paper-fill newsletter-icon"></i>
+                                </div>
+                            </div>
+                            <div class="col-lg-9">
+                                <h5 class="card-title fw-bold text-light mb-2">اشترك في النشرة البريدية</h5>
+                                <p class="card-text text-light mb-3">احصل على إشعارات بأحدث الكتب المضافة إلى المكتبة</p>
+                                <form action="{{ url_for('subscribe') }}" method="post" class="newsletter-form">
+                                    <div class="input-group">
+                                        <input type="email" class="form-control" name="email" 
+                                               placeholder="البريد الإلكتروني" required>
+                                        <button type="submit" class="btn btn-primary px-4">
+                                            <i class="bi bi-send-fill me-1"></i>
+                                            اشتراك
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related books from same category -->
+<div class="related-books-section py-5 mt-4" style="background-color: rgba(0,0,0,0.2)">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="fw-bold text-light mb-3">
+                <i class="bi bi-bookshelf text-accent me-2"></i>
+                كتب ذات صلة
+            </h2>
+            <div class="section-divider mx-auto"></div>
+            <p class="text-light opacity-75 mt-3">استكشف المزيد من الكتب من نفس الفئة</p>
+        </div>
+        
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            {% for related_book in book.category.books[:4] if related_book.id != book.id %}
+                <div class="col">
+                    <div class="card related-book-card h-100 shadow-effect hover-lift">
+                        <div class="book-cover-container">
+                            <img src="{{ url_for('static', filename='uploads/covers/' + related_book.cover_image) }}" 
+                                 class="card-img-top" alt="{{ related_book.title }}" loading="lazy">
+                            <div class="book-overlay">
+                                <div class="overlay-buttons">
+                                    <a href="{{ url_for('book_details', book_id=related_book.id) }}" class="btn btn-light btn-sm rounded-circle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('download_book', book_id=related_book.id) }}" class="btn btn-light btn-sm rounded-circle">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-3">
+                            <h5 class="card-title text-light fw-bold mb-2 book-title-ellipsis">{{ related_book.title }}</h5>
+                            <p class="card-text text-secondary small mb-3">{{ related_book.description|truncate_description(80) }}</p>
+                            <a href="{{ url_for('book_details', book_id=related_book.id) }}" class="btn btn-sm btn-outline-primary w-100 mt-auto">
+                                <i class="bi bi-info-circle me-1"></i>عرض التفاصيل
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info bg-dark text-light border-0 shadow-sm">
+                        <i class="bi bi-info-circle me-2"></i>
+                        لا توجد كتب ذات صلة في هذه الفئة حالياً
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- CSS Styles -->
+<style>
+    /* Header Banner Styles */
+    .book-header-banner {
+        margin-top: -1.5rem;
+        background-size: cover;
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Book Cover Styles */
+    .cover-card {
+        overflow: hidden;
+        transition: var(--transition-normal);
+        background-color: rgba(255,255,255,0.05);
+    }
+    
+    .book-cover-container {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .book-cover-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.7) 100%);
+        opacity: 0;
+        transition: var(--transition-normal);
+        display: flex;
+        align-items: flex-end;
+        padding: 1rem;
+    }
+    
+    .cover-card:hover .book-cover-overlay,
+    .related-book-card:hover .book-overlay {
+        opacity: 1;
+    }
+    
+    .hover-zoom img {
+        transition: var(--transition-normal);
+    }
+    
+    .hover-zoom:hover img {
+        transform: scale(1.05);
+    }
+    
+    /* Metadata Styles */
+    .meta-icon-container {
+        width: 50px;
+        height: 50px;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-normal);
+    }
+    
+    .meta-icon {
+        font-size: 1.5rem;
+        color: var(--accent-color);
+    }
+    
+    .meta-item:hover .meta-icon-container {
+        background-color: rgba(255,255,255,0.2);
+        transform: translateY(-3px);
+    }
+    
+    .category-badge {
+        background-color: var(--accent-color);
+        color: white;
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+    }
+    
+    /* Stats Card Styles */
+    .stat-icon-container {
+        width: 60px;
+        height: 60px;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-normal);
+    }
+    
+    .stat-icon {
+        font-size: 1.8rem;
+        color: var(--accent-color);
+    }
+    
+    .counter-value {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+    
+    /* Newsletter Styles */
+    .newsletter-card {
+        background: linear-gradient(135deg, rgba(30,30,50,0.8), rgba(20,20,40,0.9));
+        border: none;
+        overflow: hidden;
+    }
+    
+    .newsletter-icon-container {
+        width: 80px;
+        height: 80px;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        transition: var(--transition-normal);
+    }
+    
+    .newsletter-icon {
+        font-size: 2.5rem;
+        color: var(--accent-color);
+    }
+    
+    .newsletter-card:hover .newsletter-icon-container {
+        transform: scale(1.1);
+        background-color: rgba(255,255,255,0.15);
+    }
+    
+    .newsletter-form .input-group {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    
+    /* Related Books Styles */
+    .related-book-card {
+        background-color: rgba(255,255,255,0.05);
+        border: none;
+        overflow: hidden;
+        transition: var(--transition-normal);
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-5px);
+    }
+    
+    .shadow-effect {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: var(--transition-normal);
+    }
+    
+    .shadow-effect:hover {
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    
+    .book-title-ellipsis {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        line-clamp: 1; /* Propiedad estándar para compatibilidad */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis; /* Asegura puntos suspensivos al final */
+        max-height: 1.5em; /* Altura máxima como respaldo para navegadores sin soporte para line-clamp */
+    }
+    
+    .book-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: var(--transition-normal);
+    }
+    
+    .overlay-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .overlay-buttons .btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-normal);
+    }
+    
+    .overlay-buttons .btn:hover {
+        transform: scale(1.1);
+    }
+    
+    .download-btn, .category-btn {
+        transition: var(--transition-normal);
+    }
+    
+    .download-btn:hover {
+        transform: translateY(-3px);
+    }
+    
+    .hover-opacity-100:hover {
+        opacity: 1 !important;
+    }
+</style>
+{% endblock %}

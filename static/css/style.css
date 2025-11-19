@@ -1,0 +1,103 @@
+/* Main CSS file for Najma Library */
+
+/* General styles */
+body {
+    font-family: 'Cairo', sans-serif;
+    background-color: #f8f9fa;
+}
+
+/* Header styles */
+.logo-text {
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 2.5rem;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.social-icon:hover {
+    background-color: var(--secondary-color);
+    transform: translateY(-3px);
+}
+
+/* Arabic quote styling */
+.arabic-quote {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+/* Book card styling */
+.book-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.book-card .card-title {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.book-card .card-img-top {
+    transition: transform 0.5s ease;
+}
+
+.book-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+/* Footer styling */
+footer {
+    border-top: 5px solid var(--primary-color);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .logo-text {
+        font-size: 2rem;
+    }
+    
+    .arabic-quote {
+        font-size: 1.2rem;
+    }
+}
+
+/* Book details page */
+.book-description {
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+/* Newsletter subscription */
+.newsletter-section {
+    background-color: #f0f7ff;
+    border-radius: 10px;
+    padding: 2rem;
+    margin-top: 3rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* About page */
+.social-icon.fs-3 {
+    width: 50px;
+    height: 50px;
+}

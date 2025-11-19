@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+
+{% block title %}حول المكتبة - {{ settings.site_name }}{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="about-header text-center py-5 mb-5 rounded shadow-sm" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color))">
+    <div class="container">
+        <div class="icon-container mb-4">
+            <i class="bi bi-book-half display-1 mb-3 category-header-icon"></i>
+        </div>
+        <h1 class="display-4 mb-3 text-light fw-bold">حول مكتبة نجمة</h1>
+        <p class="lead mb-4 text-light opacity-90">مشروع مفتوح المصدر لنشر العلم والمعرفة كصدقة جارية</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Mission Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-stars ms-2 text-accent"></i>
+                    هدف المكتبة
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="card mission-card hover-effect">
+                <div class="card-body p-4">
+                    <p class="text-light fs-5 mb-0">نسعى لتوفير مصدر مجاني وموثوق للمعرفة، متاح للجميع بدون قيود أو شروط. نؤمن بأن المعرفة حق للجميع، ونسعى لتسهيل الوصول إليها. نعمل على تجميع ومشاركة الكتب والمراجع العلمية والثقافية لجعلها متاحة للقراء من كل مكان.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Founder Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-person-circle ms-2 text-accent"></i>
+                    مؤسس المشروع
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="founder-card card hover-effect">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center mb-4 mb-md-0">
+                            <div class="founder-avatar mx-auto">
+                                <i class="bi bi-person-circle display-1 text-accent"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h3 class="text-light mb-3">طبيب عماد</h3>
+                            <p class="text-secondary mb-3">مطور تطبيقات ويب | 27 سنة | الجزائر</p>
+                            <p class="text-light">مهتم بنشر المعرفة والثقافة العربية وتسهيل وصول الكتب إلى جميع القراء. أعمل على تطوير مشاريع مفتوحة المصدر لخدمة المجتمع العربي.</p>
+                            <div class="founder-social mt-3">
+                                <a href="#" class="social-icon-link" title="البريد الإلكتروني">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </a>
+                                <a href="#" class="social-icon-link" title="لينكد إن">
+                                    <i class="bi bi-linkedin"></i>
+                                </a>
+                                <a href="#" class="social-icon-link" title="جيت هاب">
+                                    <i class="bi bi-github"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-gem ms-2 text-accent"></i>
+                    مميزات المكتبة
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                <div class="col">
+                    <div class="feature-card card h-100 hover-effect">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-container mb-3">
+                                <i class="bi bi-globe feature-icon"></i>
+                            </div>
+                            <h4 class="text-light mb-3">محتوى مجاني</h4>
+                            <p class="text-secondary">جميع الكتب متاحة للتحميل مجانًا ودون قيود أو اشتراكات</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card card h-100 hover-effect">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-container mb-3">
+                                <i class="bi bi-grid-3x3-gap feature-icon"></i>
+                            </div>
+                            <h4 class="text-light mb-3">تصنيفات متنوعة</h4>
+                            <p class="text-secondary">تنظيم الكتب في فئات متنوعة لتسهيل الوصول إلى المحتوى المطلوب</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card card h-100 hover-effect">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-container mb-3">
+                                <i class="bi bi-search feature-icon"></i>
+                            </div>
+                            <h4 class="text-light mb-3">بحث متقدم</h4>
+                            <p class="text-secondary">إمكانية البحث عن الكتب بالعنوان أو المؤلف أو المحتوى</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card card h-100 hover-effect">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-container mb-3">
+                                <i class="bi bi-device-ssd feature-icon"></i>
+                            </div>
+                            <h4 class="text-light mb-3">تحديثات مستمرة</h4>
+                            <p class="text-secondary">إضافة كتب جديدة بشكل دوري وتحديث المحتوى باستمرار</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if settings.about_content %}
+    <!-- Additional Content -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-info-circle ms-2 text-accent"></i>
+                    معلومات إضافية
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="card hover-effect">
+                <div class="card-body p-4">
+                    <div class="custom-content text-light">
+                        {{ settings.about_content|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Privacy Policy Section -->
+    <div class="row mb-5" id="privacy">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-shield-lock ms-2 text-accent"></i>
+                    سياسة الخصوصية
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="card privacy-card hover-effect">
+                <div class="card-body p-4">
+                    <p class="text-light">نحن نهتم بخصوصية المستخدمين ونسعى لحماية بياناتهم الشخصية.</p>
+                    <h5 class="text-light mt-4">المعلومات التي نجمعها</h5>
+                    <ul class="text-light">
+                        <li>عند الاشتراك في النشرة البريدية، نجمع عنوان بريدك الإلكتروني لإرسال إشعارات بالكتب الجديدة.</li>
+                        <li>نجمع بيانات الاستخدام مثل عدد مرات التحميل والمشاهدة للكتب لتحسين الخدمة.</li>
+                    </ul>
+                    <h5 class="text-light mt-4">كيفية استخدام البيانات</h5>
+                    <ul class="text-light">
+                        <li>نستخدم بريدك الإلكتروني حصرياً لإرسال إشعارات عن الكتب الجديدة والتحديثات.</li>
+                        <li>لن نشارك بياناتك مع أي طرف ثالث دون موافقتك.</li>
+                    </ul>
+                    <p class="text-light mt-4">يمكنك إلغاء الاشتراك في النشرة البريدية في أي وقت عن طريق النقر على رابط إلغاء الاشتراك الموجود في أسفل كل بريد إلكتروني.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Terms of Service Section -->
+    <div class="row mb-5" id="terms">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-file-text ms-2 text-accent"></i>
+                    شروط الاستخدام
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="card terms-card hover-effect">
+                <div class="card-body p-4">
+                    <p class="text-light">باستخدامك لمكتبة نجمة، فإنك توافق على الشروط والأحكام التالية:</p>
+                    <h5 class="text-light mt-4">استخدام المحتوى</h5>
+                    <ul class="text-light">
+                        <li>الكتب المتاحة على المكتبة هي للاستخدام الشخصي وغير التجاري فقط.</li>
+                        <li>لا يسمح بإعادة نشر أو توزيع الكتب لأغراض تجارية.</li>
+                    </ul>
+                    <h5 class="text-light mt-4">حقوق الملكية الفكرية</h5>
+                    <p class="text-light">نحترم حقوق الملكية الفكرية للمؤلفين والناشرين. تتوفر الكتب في مكتبتنا إما بإذن من أصحاب الحقوق أو لأنها متاحة للاستخدام العام.</p>
+                    <h5 class="text-light mt-4">إخلاء المسؤولية</h5>
+                    <p class="text-light">لا نضمن دقة أو اكتمال المعلومات الواردة في الكتب المتاحة على المكتبة. استخدم المعلومات على مسؤوليتك الخاصة.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Section -->
+    <div class="row mb-5" id="contact">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-envelope ms-2 text-accent"></i>
+                    اتصل بنا
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="card contact-card hover-effect">
+                <div class="card-body p-4">
+                    <p class="text-light mb-4">يمكنك التواصل معنا بأي استفسارات أو اقتراحات عن طريق الوسائل التالية:</p>
+                    <div class="contact-methods">
+                        <div class="row text-center g-4">
+                            <div class="col-md-4">
+                                <div class="contact-method-card">
+                                    <div class="contact-icon-container mb-3">
+                                        <i class="bi bi-envelope-fill contact-icon"></i>
+                                    </div>
+                                    <h5 class="text-light">البريد الإلكتروني</h5>
+                                    <p class="text-secondary">contact@najmalibrary.com</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="contact-method-card">
+                                    <div class="contact-icon-container mb-3">
+                                        <i class="bi bi-telegram contact-icon"></i>
+                                    </div>
+                                    <h5 class="text-light">تيليجرام</h5>
+                                    <p class="text-secondary">@NajmaLibrary</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="contact-method-card">
+                                    <div class="contact-icon-container mb-3">
+                                        <i class="bi bi-twitter contact-icon"></i>
+                                    </div>
+                                    <h5 class="text-light">تويتر</h5>
+                                    <p class="text-secondary">@NajmaLibrary</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quote and CTA -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="quote-container mb-4 hover-effect">
+                <div class="quote-text">{{ settings.motivational_quote }}</div>
+            </div>
+            <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg px-5 py-3 mt-3 browse-library-btn">
+                <i class="bi bi-book me-2"></i>
+                تصفح المكتبة
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .about-header {
+        margin-top: -1.5rem;
+    }
+    
+    .feature-icon-container, .contact-icon-container {
+        width: 80px;
+        height: 80px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        transition: var(--transition-normal);
+    }
+    
+    .feature-icon, .contact-icon {
+        font-size: 2.5rem;
+        color: var(--accent-color);
+    }
+    
+    .feature-card:hover .feature-icon-container,
+    .contact-method-card:hover .contact-icon-container {
+        transform: scale(1.1);
+        background-color: rgba(255, 255, 255, 0.15);
+    }
+    
+    .founder-avatar {
+        width: 150px;
+        height: 150px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        transition: var(--transition-normal);
+    }
+    
+    .founder-card:hover .founder-avatar {
+        transform: scale(1.05);
+        background-color: rgba(255, 255, 255, 0.15);
+    }
+    
+    .social-icon-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        color: var(--text-light);
+        margin-right: 0.5rem;
+        transition: var(--transition-normal);
+    }
+    
+    .social-icon-link:hover {
+        background-color: var(--accent-color);
+        color: white;
+        transform: translateY(-3px);
+    }
+    
+    .mission-card {
+        border-right: 4px solid var(--accent-color);
+    }
+    
+    .privacy-card {
+        border-left: 4px solid var(--accent-color);
+    }
+    
+    .terms-card {
+        border-top: 4px solid var(--accent-color);
+    }
+    
+    .contact-card {
+        border-bottom: 4px solid var(--accent-color);
+    }
+    
+    .contact-method-card {
+        padding: 1.5rem;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        transition: var(--transition-normal);
+        height: 100%;
+    }
+    
+    .contact-method-card:hover {
+        transform: translateY(-5px);
+        background-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .browse-library-btn {
+        transition: var(--transition-normal);
+    }
+    
+    .browse-library-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .custom-content {
+        line-height: 1.7;
+    }
+    
+    /* Estilos para listas en política de privacidad y términos */
+    .privacy-card ul, .terms-card ul {
+        padding-right: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .privacy-card li, .terms-card li {
+        margin-bottom: 0.7rem;
+        position: relative;
+    }
+</style>
+{% endblock %}

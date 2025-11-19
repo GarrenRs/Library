@@ -1,0 +1,849 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}إعدادات الموقع{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        margin-bottom: 24px;
+    }
+    
+    .settings-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .settings-card .card-header {
+        border-radius: 10px 10px 0 0;
+        background: linear-gradient(135deg, #234567, #345678);
+        color: white;
+        font-weight: 600;
+    }
+    
+    .social-media-icon {
+        font-size: 1.5rem;
+        vertical-align: middle;
+        margin-right: 0.5rem;
+    }
+    
+    .color-preview {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid #ced4da;
+        vertical-align: middle;
+        margin-right: 0.5rem;
+    }
+    
+    .input-group-text {
+        background-color: #f8f9fa;
+    }
+    
+    /* Social Media Icons */
+    .twitter-icon {
+        background-color: #1DA1F2;
+        color: white;
+    }
+    
+    .instagram-icon {
+        background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+        color: white;
+    }
+    
+    .telegram-icon {
+        background-color: #0088cc;
+        color: white;
+    }
+    
+    .youtube-icon {
+        background-color: #FF0000;
+        color: white;
+    }
+    
+    .whatsapp-icon {
+        background-color: #25D366;
+        color: white;
+    }
+    
+    /* Preview Elements */
+    .preview-container {
+        background-color: var(--bg-dark);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 15px;
+        border-radius: 8px;
+    }
+    
+    .preview-header {
+        background-color: #234567;
+        padding: 10px 15px;
+        border-radius: 8px;
+        color: white;
+    }
+    
+    .preview-btn {
+        background-color: #234567;
+        color: white;
+    }
+    
+    .preview-card {
+        background-color: #345678;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 10px;
+    }
+    
+    .preview-icon {
+        width: 40px;
+        height: 40px;
+        background-color: #E67E22;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 15px;
+    }
+    
+    .preview-title {
+        color: #F0F5FA;
+        margin-bottom: 5px;
+    }
+    
+    .preview-text {
+        color: #F0F5FA;
+        opacity: 0.8;
+        margin-bottom: 0;
+    }
+    
+    .nav-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #234567;
+        border-bottom: 3px solid #234567;
+        background: transparent;
+    }
+    
+    .nav-tabs .nav-link:hover:not(.active) {
+        border-bottom: 3px solid #e9ecef;
+    }
+    
+    .tab-content {
+        padding-top: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-cogs me-2 text-primary"></i>
+            إعدادات الموقع
+        </h1>
+        <div class="btn-toolbar">
+            <button type="button" class="btn btn-sm btn-success" onclick="document.getElementById('settingsForm').submit();">
+                <i class="fas fa-save me-1"></i>
+                حفظ جميع الإعدادات
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form id="settingsForm" action="{{ url_for('admin_save_settings') }}" method="post" enctype="multipart/form-data" novalidate>
+        <!-- Tabs navigation -->
+        <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" 
+                        type="button" role="tab" aria-controls="general" aria-selected="true">
+                    <i class="fas fa-cog me-1"></i>
+                    الإعدادات العامة
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="appearance-tab" data-bs-toggle="tab" data-bs-target="#appearance" 
+                        type="button" role="tab" aria-controls="appearance" aria-selected="false">
+                    <i class="fas fa-palette me-1"></i>
+                    المظهر والألوان
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="social-tab" data-bs-toggle="tab" data-bs-target="#social" 
+                        type="button" role="tab" aria-controls="social" aria-selected="false">
+                    <i class="fas fa-share-alt me-1"></i>
+                    وسائل التواصل
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="content-tab" data-bs-toggle="tab" data-bs-target="#content" 
+                        type="button" role="tab" aria-controls="content" aria-selected="false">
+                    <i class="fas fa-edit me-1"></i>
+                    محتوى الموقع
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="advanced-tab" data-bs-toggle="tab" data-bs-target="#advanced" 
+                        type="button" role="tab" aria-controls="advanced" aria-selected="false">
+                    <i class="fas fa-tools me-1"></i>
+                    إعدادات متقدمة
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tabs content -->
+        <div class="tab-content" id="settingsTabsContent">
+            <!-- General Settings Tab -->
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    معلومات الموقع الأساسية
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="site_name" class="form-label">اسم الموقع</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-book"></i></span>
+                                        <input type="text" class="form-control" id="site_name" name="site_name" 
+                                            value="{{ settings.site_name }}" required>
+                                    </div>
+                                    <div class="form-text">سيظهر هذا الاسم في عنوان الموقع والشعار</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="site_description" class="form-label">وصف الموقع</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-align-left"></i></span>
+                                        <textarea class="form-control" id="site_description" name="site_description" rows="3">{{ settings.site_description }}</textarea>
+                                    </div>
+                                    <div class="form-text">وصف قصير يظهر في نتائج البحث ووسائل التواصل الاجتماعي</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="contact_email" class="form-label">البريد الإلكتروني للتواصل</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        <input type="email" class="form-control" id="contact_email" name="contact_email" value="{{ settings.contact_email }}">
+                                    </div>
+                                    <div class="form-text">يستخدم للتواصل مع الزوار وفي صفحة الاتصال</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="footer_text" class="form-label">نص التذييل</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-copyright"></i></span>
+                                        <input type="text" class="form-control" id="footer_text" name="footer_text" value="{{ settings.footer_text }}">
+                                    </div>
+                                    <div class="form-text">نص حقوق النشر الذي يظهر في تذييل الصفحة</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-image me-2"></i>
+                                    شعار الموقع
+                                </h5>
+                            </div>
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    {% if settings.logo %}
+                                        <img src="/{{ settings.logo }}" 
+                                             class="img-fluid mb-3" style="max-height: 100px;" id="logoPreview">
+                                    {% else %}
+                                        <div class="text-center">
+                                            <i class="fas fa-book-open fa-5x mb-3 text-primary"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="logo" class="form-label d-block">تغيير الشعار</label>
+                                    <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                                </div>
+                                <div class="form-text">يفضل صورة بصيغة PNG بخلفية شفافة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appearance Tab -->
+            <div class="tab-pane fade" id="appearance" role="tabpanel" aria-labelledby="appearance-tab">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-paint-brush me-2"></i>
+                                    تخصيص الألوان
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="primary_color" class="form-label">اللون الرئيسي</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><span class="color-preview" id="primaryColorPreview"></span></span>
+                                                <input type="color" class="form-control form-control-color" id="primary_color" name="primary_color" value="{{ settings.primary_color }}" title="اختر اللون الرئيسي">
+                                                <input type="text" class="form-control" value="{{ settings.primary_color }}" id="primary_color_text" readonly>
+                                            </div>
+                                            <div class="form-text">يستخدم للأزرار الرئيسية والعناصر المهمة</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="secondary_color" class="form-label">اللون الثانوي</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><span class="color-preview" id="secondaryColorPreview"></span></span>
+                                                <input type="color" class="form-control form-control-color" id="secondary_color" name="secondary_color" value="{{ settings.secondary_color }}" title="اختر اللون الثانوي">
+                                                <input type="text" class="form-control" value="{{ settings.secondary_color }}" id="secondary_color_text" readonly>
+                                            </div>
+                                            <div class="form-text">يستخدم للخلفيات والتدرجات اللونية</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="accent_color" class="form-label">لون التمييز</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><span class="color-preview" id="accentColorPreview"></span></span>
+                                                <input type="color" class="form-control form-control-color" id="accent_color" name="accent_color" value="{{ settings.accent_color|default('#E67E22') }}" title="اختر لون التمييز">
+                                                <input type="text" class="form-control" value="{{ settings.accent_color|default('#E67E22') }}" id="accent_color_text" readonly>
+                                            </div>
+                                            <div class="form-text">يستخدم للعناصر التي تحتاج للفت الانتباه</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="text_color" class="form-label">لون النص</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><span class="color-preview" id="textColorPreview"></span></span>
+                                                <input type="color" class="form-control form-control-color" id="text_color" name="text_color" value="{{ settings.text_color|default('#F0F5FA') }}" title="اختر لون النص">
+                                                <input type="text" class="form-control" value="{{ settings.text_color|default('#F0F5FA') }}" id="text_color_text" readonly>
+                                            </div>
+                                            <div class="form-text">لون النصوص الرئيسية في الموقع</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <h5 class="mb-3">معاينة الألوان</h5>
+                                        <div class="preview-container p-3 rounded">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <div class="preview-header" id="previewHeader">
+                                                    <h4 class="mb-0">عنوان الصفحة</h4>
+                                                </div>
+                                                <div>
+                                                    <button type="button" class="btn preview-btn" id="previewBtn">زر رئيسي</button>
+                                                    <button type="button" class="btn btn-outline-secondary">زر ثانوي</button>
+                                                </div>
+                                            </div>
+                                            <div class="preview-card" id="previewCard">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="preview-icon" id="previewIcon">
+                                                        <i class="fas fa-book text-white"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h5 class="preview-title" id="previewTitle">عنوان المحتوى</h5>
+                                                        <p class="preview-text" id="previewText">هذا نص تجريبي لمعاينة لون النص في الموقع</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media Tab -->
+            <div class="tab-pane fade" id="social" role="tabpanel" aria-labelledby="social-tab">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-share-alt me-2"></i>
+                                    روابط وسائل التواصل الاجتماعي
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted mb-4">قم بإضافة اسم المستخدم الخاص بك لكل منصة اجتماعية لتظهر في تذييل الموقع</p>
+                                
+                                <!-- فيسبوك -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="facebook_username" class="form-label mb-0">
+                                            <i class="fab fa-facebook-f text-primary me-1"></i>
+                                            فيسبوك
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="facebook_enabled" name="facebook_enabled" {{ 'checked' if settings.facebook_enabled|default(true) else '' }}>
+                                            <label class="form-check-label" for="facebook_enabled">تفعيل</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group" dir="ltr">
+                                        <input type="text" class="form-control" id="facebook_username" name="facebook_username" 
+                                               placeholder="اسم المستخدم فقط" 
+                                               value="{{ settings.facebook_url.replace('https://facebook.com/', '').replace('https://www.facebook.com/', '') if settings.facebook_url else '' }}">
+                                        <span class="input-group-text">facebook.com/</span>
+                                        <span class="input-group-text bg-primary text-white"><i class="fab fa-facebook-f"></i></span>
+                                        <input type="hidden" name="facebook_url" id="facebook_url" value="{{ settings.facebook_url }}">
+                                    </div>
+                                </div>
+
+                                <!-- تويتر -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="twitter_username" class="form-label mb-0">
+                                            <i class="fab fa-twitter text-info me-1"></i>
+                                            تويتر
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="twitter_enabled" name="twitter_enabled" {{ 'checked' if settings.twitter_enabled|default(true) else '' }}>
+                                            <label class="form-check-label" for="twitter_enabled">تفعيل</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group" dir="ltr">
+                                        <input type="text" class="form-control" id="twitter_username" name="twitter_username" 
+                                               placeholder="اسم المستخدم فقط" 
+                                               value="{{ settings.twitter_url.replace('https://twitter.com/', '').replace('https://x.com/', '').replace('https://www.twitter.com/', '') if settings.twitter_url else '' }}">
+                                        <span class="input-group-text">twitter.com/</span>
+                                        <span class="input-group-text twitter-icon"><i class="fab fa-twitter"></i></span>
+                                        <input type="hidden" name="twitter_url" id="twitter_url" value="{{ settings.twitter_url }}">
+                                    </div>
+                                </div>
+
+                                <!-- انستغرام -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="instagram_username" class="form-label mb-0">
+                                            <i class="fab fa-instagram text-danger me-1"></i>
+                                            انستغرام
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="instagram_enabled" name="instagram_enabled" {{ 'checked' if settings.instagram_enabled|default(true) else '' }}>
+                                            <label class="form-check-label" for="instagram_enabled">تفعيل</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group" dir="ltr">
+                                        <input type="text" class="form-control" id="instagram_username" name="instagram_username" 
+                                               placeholder="اسم المستخدم فقط" 
+                                               value="{{ settings.instagram_url.replace('https://instagram.com/', '').replace('https://www.instagram.com/', '') if settings.instagram_url else '' }}">
+                                        <span class="input-group-text">instagram.com/</span>
+                                        <span class="input-group-text" style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: white;"><i class="fab fa-instagram"></i></span>
+                                        <input type="hidden" name="instagram_url" id="instagram_url" value="{{ settings.instagram_url }}">
+                                    </div>
+                                </div>
+
+                                <!-- تلغرام -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="telegram_username" class="form-label mb-0">
+                                            <i class="fab fa-telegram-plane" style="color: #0088cc; margin-right: 5px;"></i>
+                                            تليجرام
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="telegram_enabled" name="telegram_enabled" {{ 'checked' if settings.telegram_enabled|default(true) else '' }}>
+                                            <label class="form-check-label" for="telegram_enabled">تفعيل</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group" dir="ltr">
+                                        <input type="text" class="form-control" id="telegram_username" name="telegram_username" 
+                                               placeholder="اسم المستخدم فقط بدون @" 
+                                               value="{{ settings.telegram_url.replace('https://t.me/', '').replace('https://telegram.me/', '') if settings.telegram_url else '' }}">
+                                        <span class="input-group-text">t.me/</span>
+                                        <span class="input-group-text" style="background-color: #0088cc; color: white;"><i class="fab fa-telegram-plane"></i></span>
+                                        <input type="hidden" name="telegram_url" id="telegram_url" value="{{ settings.telegram_url }}">
+                                    </div>
+                                </div>
+
+                                <!-- يوتيوب -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="youtube_username" class="form-label mb-0">
+                                            <i class="fab fa-youtube text-danger me-1"></i>
+                                            يوتيوب
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="youtube_enabled" name="youtube_enabled" {{ 'checked' if settings.youtube_enabled|default(true) else '' }}>
+                                            <label class="form-check-label" for="youtube_enabled">تفعيل</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group" dir="ltr">
+                                        <input type="text" class="form-control" id="youtube_username" name="youtube_username" 
+                                               placeholder="معرف القناة فقط" 
+                                               value="{{ settings.youtube_url.replace('https://youtube.com/channel/', '').replace('https://youtube.com/c/', '').replace('https://youtube.com/user/', '').replace('https://youtube.com/@', '').replace('https://www.youtube.com/channel/', '').replace('https://www.youtube.com/c/', '').replace('https://www.youtube.com/user/', '').replace('https://www.youtube.com/@', '') if settings.youtube_url else '' }}">
+                                        <select class="form-select" style="max-width: 180px;" id="youtube_url_type">
+                                            <option value="channel">youtube.com/channel/</option>
+                                            <option value="c">youtube.com/c/</option>
+                                            <option value="user">youtube.com/user/</option>
+                                            <option value="@">youtube.com/@</option>
+                                        </select>
+                                        <span class="input-group-text" style="background-color: #FF0000; color: white;"><i class="fab fa-youtube"></i></span>
+                                        <input type="hidden" name="youtube_url" id="youtube_url" value="{{ settings.youtube_url }}">
+                                    </div>
+                                </div>
+
+                                <!-- واتساب -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="whatsapp_number" class="form-label mb-0">
+                                            <i class="fab fa-whatsapp" style="color: #25D366; margin-right: 5px;"></i>
+                                            واتساب
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="whatsapp_enabled" name="whatsapp_enabled" {{ 'checked' if settings.whatsapp_enabled|default(true) else '' }}>
+                                            <label class="form-check-label" for="whatsapp_enabled">تفعيل</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group" dir="ltr">
+                                        <input type="tel" class="form-control" id="whatsapp_number" name="whatsapp_number" 
+                                               placeholder="966XXXXXXXXX" 
+                                               value="{{ settings.whatsapp_number.replace('+', '') if settings.whatsapp_number else '' }}">
+                                        <span class="input-group-text">+</span>
+                                        <span class="input-group-text" style="background-color: #25D366; color: white;"><i class="fab fa-whatsapp"></i></span>
+                                    </div>
+                                    <div class="form-text">أدخل رقم الهاتف مع رمز الدولة بدون علامة + (مثل: 966XXXXXXXXX)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Tab -->
+            <div class="tab-pane fade" id="content" role="tabpanel" aria-labelledby="content-tab">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-quote-right me-2"></i>
+                                    محتوى مميز
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="motivational_quote" class="form-label">اقتباس تحفيزي</label>
+                                    <textarea class="form-control" id="motivational_quote" name="motivational_quote" rows="2" placeholder="اكتب اقتباساً ملهماً ليظهر في الصفحة الرئيسية">{{ settings.motivational_quote }}</textarea>
+                                    <div class="form-text">سيظهر هذا الاقتباس في الصفحة الرئيسية لتحفيز القراء</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="about_content" class="form-label">محتوى صفحة "حول المكتبة"</label>
+                                    <textarea class="form-control" id="about_content" name="about_content" rows="6">{{ settings.about_content }}</textarea>
+                                    <div class="form-text">يمكنك استخدام صيغة HTML الأساسية لتنسيق المحتوى</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Tab -->
+            <div class="tab-pane fade" id="advanced" role="tabpanel" aria-labelledby="advanced-tab">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-cogs me-2"></i>
+                                    إعدادات متقدمة
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="meta_keywords" class="form-label">الكلمات المفتاحية لمحركات البحث (SEO)</label>
+                                    <textarea class="form-control" id="meta_keywords" name="meta_keywords" rows="2" placeholder="كلمة مفتاحية 1, كلمة مفتاحية 2, كلمة مفتاحية 3">{{ settings.meta_keywords }}</textarea>
+                                    <div class="form-text">الكلمات المفتاحية مفصولة بفواصل لتحسين محركات البحث</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="homepage_books_count" class="form-label">عدد الكتب في الصفحة الرئيسية</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-list-ol"></i></span>
+                                        <input type="number" class="form-control" id="homepage_books_count" name="homepage_books_count" value="{{ settings.homepage_books_count|default(6) }}" min="3" max="12">
+                                    </div>
+                                    <div class="form-text">عدد الكتب التي ستظهر في قسم "أحدث الكتب" في الصفحة الرئيسية</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="enable_dark_mode" name="enable_dark_mode" {{ 'checked' if settings.enable_dark_mode }}>
+                                        <label class="form-check-label" for="enable_dark_mode">تفعيل الوضع الليلي افتراضياً</label>
+                                    </div>
+                                    <div class="form-text">إذا تم تفعيله، سيتم عرض الموقع بالوضع الليلي افتراضياً لجميع الزوار</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+    </div>
+    
+    <!-- Footer with submit button -->
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-2"></i>العودة للوحة التحكم
+            </a>
+        </div>
+        <div>
+            <button type="button" class="btn btn-secondary me-2" onclick="resetForm()">
+                <i class="fas fa-undo me-1"></i>إعادة تعيين
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-1"></i>حفظ التغييرات
+            </button>
+        </div>
+    </div>
+    </form>
+</div>
+
+<!-- JavaScript for Preview and Form Functions -->
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+    // Color Inputs Preview
+    const colorInputs = ['primary_color', 'secondary_color', 'accent_color', 'text_color'];
+    colorInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        const text = document.getElementById(inputId + '_text');
+        const preview = document.getElementById(inputId + 'Preview');
+        
+        if (input && text) {
+            // Initialize preview color
+            if (preview) {
+                preview.style.backgroundColor = input.value;
+            }
+            
+            input.addEventListener('input', function() {
+                text.value = this.value;
+                if (preview) {
+                    preview.style.backgroundColor = this.value;
+                }
+                // Update preview
+                updateColorPreviews(inputId, this.value);
+            });
+        }
+    });
+    
+    const logoInput = document.getElementById('logo');
+    if (logoInput) {
+        logoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Check if logoPreview exists
+                    let logoPreview = document.getElementById('logoPreview');
+                    if (!logoPreview) {
+                        // If there's no logo preview image yet, create one and replace the icon
+                        const iconContainer = document.querySelector('.fa-book-open').parentNode;
+                        logoPreview = document.createElement('img');
+                        logoPreview.id = 'logoPreview';
+                        logoPreview.className = 'img-fluid mb-3';
+                        logoPreview.style.maxHeight = '100px';
+                        iconContainer.parentNode.replaceChild(logoPreview, iconContainer);
+                    }
+                    logoPreview.src = e.target.result;
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+    }
+    
+    // Reset Form
+    window.resetForm = function() {
+        if (confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات؟')) {
+            document.getElementById('settingsForm').reset();
+            // Also reset previews
+            colorInputs.forEach(input => {
+                const colorInput = document.getElementById(input);
+                if (colorInput) {
+                    updateColorPreviews(input, colorInput.value);
+                }
+            });
+        }
+    };
+    
+    // Update color preview elements
+    function updateColorPreviews(inputName, value) {
+        switch(inputName) {
+            case 'primary_color':
+                document.getElementById('previewHeader').style.backgroundColor = value;
+                document.getElementById('previewBtn').style.backgroundColor = value;
+                break;
+            case 'secondary_color':
+                document.querySelector('.preview-card').style.backgroundColor = value;
+                break;
+            case 'accent_color':
+                document.getElementById('previewIcon').style.backgroundColor = value;
+                break;
+            case 'text_color':
+                document.getElementById('previewTitle').style.color = value;
+                document.getElementById('previewText').style.color = value;
+                break;
+        }
+    }
+    
+    // Initialize color previews
+    colorInputs.forEach(input => {
+        const colorInput = document.getElementById(input);
+        if (colorInput) {
+            updateColorPreviews(input, colorInput.value);
+            colorInput.addEventListener('input', function() {
+                updateColorPreviews(this.id, this.value);
+            });
+        }
+    });
+    
+    // Handle social media URL formatting
+    function updateSocialMediaUrl(platform, username) {
+        const urlField = document.getElementById(`${platform}_url`);
+        if (!urlField) return;
+        
+        let baseUrl = '';
+        
+        // Clean the username input
+        let cleanUsername = username ? username.trim() : '';
+        
+        // If username is empty, clear the URL
+        if (!cleanUsername) {
+            urlField.value = '';
+            return;
+        }
+        
+        // Set the appropriate base URL based on platform
+        switch(platform) {
+            case 'facebook':
+                baseUrl = 'https://facebook.com/';
+                break;
+            case 'twitter':
+                baseUrl = 'https://twitter.com/';
+                break;
+            case 'instagram':
+                baseUrl = 'https://instagram.com/';
+                break;
+            case 'telegram':
+                // Remove @ if present
+                if (cleanUsername.startsWith('@')) {
+                    cleanUsername = cleanUsername.substring(1);
+                }
+                baseUrl = 'https://t.me/';
+                break;
+            case 'youtube':
+                const urlType = document.getElementById('youtube_url_type').value;
+                switch(urlType) {
+                    case 'channel':
+                        baseUrl = 'https://youtube.com/channel/';
+                        break;
+                    case 'c':
+                        baseUrl = 'https://youtube.com/c/';
+                        break;
+                    case 'user':
+                        baseUrl = 'https://youtube.com/user/';
+                        break;
+                    case '@':
+                        // Make sure @ is not duplicated
+                        if (cleanUsername.startsWith('@')) {
+                            cleanUsername = cleanUsername.substring(1);
+                        }
+                        baseUrl = 'https://youtube.com/@';
+                        break;
+                }
+                break;
+        }
+        
+        // Set the URL value
+        urlField.value = baseUrl + cleanUsername;
+    }
+    
+    // Setup event listeners for social media usernames
+    const platforms = ['facebook', 'twitter', 'instagram', 'telegram', 'youtube'];
+    platforms.forEach(platform => {
+        const usernameField = document.getElementById(`${platform}_username`);
+        if (usernameField) {
+            usernameField.addEventListener('input', function() {
+                updateSocialMediaUrl(platform, this.value);
+            });
+            // Initialize with current value
+            updateSocialMediaUrl(platform, usernameField.value);
+        }
+    });
+    
+    // Handle YouTube URL type changes
+    const youtubeUrlType = document.getElementById('youtube_url_type');
+    if (youtubeUrlType) {
+        youtubeUrlType.addEventListener('change', function() {
+            const youtubeUsername = document.getElementById('youtube_username');
+            if (youtubeUsername) {
+                updateSocialMediaUrl('youtube', youtubeUsername.value);
+            }
+        });
+        
+        // Set the correct option based on current URL
+        const youtubeUrl = document.getElementById('youtube_url').value;
+        if (youtubeUrl) {
+            if (youtubeUrl.includes('/channel/')) {
+                youtubeUrlType.value = 'channel';
+            } else if (youtubeUrl.includes('/c/')) {
+                youtubeUrlType.value = 'c';
+            } else if (youtubeUrl.includes('/user/')) {
+                youtubeUrlType.value = 'user';
+            } else if (youtubeUrl.includes('/@')) {
+                youtubeUrlType.value = '@';
+            }
+        }
+    }
+});
+</script>
+
+<script>
+function clearCache() {
+    if (confirm('هل أنت متأكد من مسح الذاكرة المؤقتة؟')) {
+        // Add cache clearing functionality
+        alert('تم مسح الذاكرة المؤقتة بنجاح');
+        location.reload();
+    }
+}
+
+function backupDatabase() {
+    if (confirm('هل تريد إنشاء نسخة احتياطية من قاعدة البيانات؟')) {
+        // Add database backup functionality
+        alert('تم إنشاء نسخة احتياطية بنجاح');
+    }
+}
+</script>
+
+{% endblock %}

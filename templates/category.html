@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - {{ settings.site_name }}{% endblock %}
+
+{% block content %}
+<!-- Category Header -->
+<div class="category-header text-center py-5 mb-5 rounded shadow-sm" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color))">
+    <div class="container">
+        <div class="icon-container mb-4">
+            <i class="bi bi-{{ category.icon }} display-1 mb-3 category-header-icon"></i>
+        </div>
+        <h1 class="display-4 mb-3 text-light fw-bold">{{ category.name }}</h1>
+        {% if category.description %}
+        <p class="lead mb-4 text-light opacity-90">{{ category.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Books Grid -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for book in books %}
+    <div class="col">
+        <div class="card h-100 shadow-sm hover-shadow book-card">
+            {% if book.cover_image %}
+            <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                 class="card-img-top" alt="{{ book.title }}" loading="lazy">
+            {% else %}
+            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                <i class="bi bi-book display-1 text-muted"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title mb-3 text-light">{{ book.title }}</h5>
+                <p class="card-text text-light">{{ book.description | truncate(150) }}</p>
+            </div>
+            <div class="card-footer bg-transparent border-top-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('book_details', book_id=book.id) }}" 
+                       class="btn btn-primary btn-sm">تفاصيل الكتاب</a>
+                    <div class="text-light small">
+                        <span title="عدد المشاهدات"><i class="bi bi-eye me-1"></i>{{ book.views }}</span>
+                        <span class="ms-2" title="عدد التحميلات">
+                            <i class="bi bi-download me-1"></i>{{ book.downloads }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not books %}
+<div class="text-center py-5">
+    <i class="bi bi-book display-1 text-light mb-3"></i>
+    <h2 class="text-light">لا توجد كتب في هذه الفئة حالياً</h2>
+    <p class="text-light">سيتم إضافة كتب جديدة قريباً</p>
+</div>
+{% endif %}
+
+{% endblock %}

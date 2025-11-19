@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+
+{% block title %}الأكثر تحميلاً - {{ settings.site_name }}{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="most-downloaded-header text-center py-5 mb-5 rounded shadow-sm" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color))">
+    <div class="container">
+        <div class="icon-container mb-4">
+            <i class="bi bi-graph-up-arrow display-1 mb-3 category-header-icon"></i>
+        </div>
+        <h1 class="display-4 mb-3 text-light fw-bold">الأكثر تحميلاً</h1>
+        <p class="lead mb-4 text-light opacity-90">استكشف الكتب الأكثر شعبية في مكتبتنا</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Top Downloaded Books Featured Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="section-header mb-4">
+                <h2 class="fw-bold text-light">
+                    <i class="bi bi-trophy ms-2 text-accent"></i>
+                    الكتب المميزة
+                </h2>
+                <div class="section-divider"></div>
+            </div>
+            
+            {% if books %}
+                {% set top_books = books[:3] %}
+                <div class="row g-4">
+                    {% for book in top_books %}
+                    <div class="col-md-4">
+                        <div class="card featured-book-card h-100 shadow-effect hover-lift">
+                            <div class="ribbon-container">
+                                <div class="ribbon">
+                                    <span class="ribbon-text">#{{ loop.index }}</span>
+                                </div>
+                            </div>
+                            <div class="book-cover-container">
+                                <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                     class="card-img-top" alt="{{ book.title }}" loading="lazy">
+                                <div class="book-overlay">
+                                    <div class="overlay-buttons">
+                                        <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-light btn-sm rounded-circle">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('download_book', book_id=book.id) }}" class="btn btn-light btn-sm rounded-circle">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="mb-2">
+                                    <span class="badge bg-accent">
+                                        <i class="bi bi-{{ book.category.icon }} me-1"></i>
+                                        {{ book.category.name }}
+                                    </span>
+                                </div>
+                                <h5 class="card-title text-light fw-bold mb-2 book-title-ellipsis">{{ book.title }}</h5>
+                                <p class="card-text text-secondary small mb-3">{{ book.description|truncate_description }}</p>
+                                <div class="d-flex justify-content-between mt-auto">
+                                    <div class="book-stats">
+                                        <span class="download-count text-accent">
+                                            <i class="bi bi-download me-1"></i>{{ book.downloads }}
+                                        </span>
+                                    </div>
+                                    <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-info-circle me-1"></i>التفاصيل
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Filter and Sort Options -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto">
+            <div class="filter-bar p-3 rounded d-flex justify-content-between align-items-center">
+                <div class="total-count">
+                    <span class="badge bg-accent px-3 py-2">{{ books|length }} كتاب</span>
+                </div>
+                <div class="view-options">
+                    <a href="#" class="btn btn-sm btn-outline-light me-2 view-option active" data-view="grid">
+                        <i class="bi bi-grid-3x3-gap-fill"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-light view-option" data-view="list">
+                        <i class="bi bi-list-ul"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Books Grid -->
+    <div class="row" id="books-grid">
+        <div class="col-lg-8 mx-auto">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+                {% if books %}
+                    {% for book in books %}
+                    <div class="col">
+                        <div class="card book-card h-100 shadow-effect hover-lift">
+                            {% if loop.index <= 10 %}
+                            <div class="rank-badge">
+                                <span class="badge bg-primary rank-number">#{{ loop.index }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="book-cover-container">
+                                <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                     class="card-img-top" alt="{{ book.title }}" loading="lazy">
+                                <div class="book-overlay">
+                                    <div class="overlay-buttons">
+                                        <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-light btn-sm rounded-circle">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('download_book', book_id=book.id) }}" class="btn btn-light btn-sm rounded-circle">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="mb-2">
+                                    <span class="badge bg-accent">
+                                        <i class="bi bi-{{ book.category.icon }} me-1"></i>
+                                        {{ book.category.name }}
+                                    </span>
+                                </div>
+                                <h5 class="card-title text-light fw-bold mb-2 book-title-ellipsis">{{ book.title }}</h5>
+                                <p class="card-text text-secondary small mb-3">{{ book.description|truncate_description }}</p>
+                                <div class="d-flex justify-content-between mt-auto">
+                                    <div class="download-stats">
+                                        <span class="text-accent fs-5 fw-bold">
+                                            <i class="bi bi-download me-1"></i>{{ book.downloads }}
+                                        </span>
+                                    </div>
+                                    <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-info-circle me-1"></i>التفاصيل
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <div class="alert alert-info bg-dark text-light">
+                            <i class="bi bi-info-circle me-2"></i>
+                            لا توجد كتب متاحة حالياً
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Books List View (Hidden by default) -->
+    <div class="row d-none" id="books-list">
+        <div class="col-lg-8 mx-auto">
+            <div class="list-group mb-5">
+                {% if books %}
+                    {% for book in books %}
+                    <div class="list-group-item book-list-item hover-effect mb-3">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-md-2 col-sm-3 position-relative">
+                                <div class="book-cover-sm">
+                                    <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_image) }}" 
+                                         class="img-fluid rounded" alt="{{ book.title }}">
+                                    {% if loop.index <= 10 %}
+                                    <div class="list-rank-badge">
+                                        <span class="badge bg-primary rank-number">#{{ loop.index }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-8 col-sm-7">
+                                <div class="book-meta ps-3">
+                                    <h5 class="mb-1 text-light">{{ book.title }}</h5>
+                                    <div class="book-info mb-2">
+                                        <span class="badge bg-accent me-2">
+                                            <i class="bi bi-{{ book.category.icon }} me-1"></i>
+                                            {{ book.category.name }}
+                                        </span>
+                                    </div>
+                                    <p class="card-text text-secondary small">{{ book.description|truncate_description(150) }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-2 text-end">
+                                <div class="d-flex flex-column align-items-end">
+                                    <div class="download-count text-accent fs-5 fw-bold mb-3">
+                                        <i class="bi bi-download me-1"></i>{{ book.downloads }}
+                                    </div>
+                                    <div class="list-actions">
+                                        <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-sm btn-outline-primary mb-2 w-100">
+                                            <i class="bi bi-info-circle me-1"></i>التفاصيل
+                                        </a>
+                                        <a href="{{ url_for('download_book', book_id=book.id) }}" class="btn btn-sm btn-primary w-100">
+                                            <i class="bi bi-download me-1"></i>تحميل
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info bg-dark text-light">
+                        <i class="bi bi-info-circle me-2"></i>
+                        لا توجد كتب متاحة حالياً
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .most-downloaded-header {
+        margin-top: -1.5rem;
+    }
+    
+    .category-header-icon {
+        color: var(--accent-color);
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    .filter-bar {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .view-option {
+        width: 40px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .view-option.active {
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+    }
+    
+    .book-card, .featured-book-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: none;
+        transition: var(--transition-normal);
+        overflow: hidden;
+    }
+    
+    .featured-book-card {
+        border-top: 3px solid var(--accent-color);
+    }
+    
+    .book-cover-container {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .book-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: var(--transition-normal);
+    }
+    
+    .book-card:hover .book-overlay,
+    .featured-book-card:hover .book-overlay {
+        opacity: 1;
+    }
+    
+    .ribbon-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 10;
+        overflow: hidden;
+        width: 100px;
+        height: 100px;
+    }
+    
+    .ribbon {
+        position: absolute;
+        top: 20px;
+        left: -30px;
+        width: 120px;
+        background-color: gold;
+        text-align: center;
+        transform: rotate(-45deg);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    
+    .ribbon-text {
+        display: block;
+        padding: 5px 0;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .rank-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 1;
+    }
+    
+    .list-rank-badge {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        z-index: 1;
+    }
+    
+    .rank-number {
+        padding: 5px 8px;
+        font-weight: bold;
+    }
+    
+    .overlay-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .overlay-buttons .btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-normal);
+    }
+    
+    .overlay-buttons .btn:hover {
+        transform: scale(1.1);
+    }
+    
+    .book-title-ellipsis {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-height: 1.5em;
+    }
+    
+    .hover-lift {
+        transition: var(--transition-normal);
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-5px);
+    }
+    
+    .shadow-effect {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: var(--transition-normal);
+    }
+    
+    .shadow-effect:hover {
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    
+    .download-stats .fs-5 {
+        transition: var(--transition-normal);
+    }
+    
+    .book-card:hover .download-stats .fs-5 {
+        transform: scale(1.1);
+    }
+    
+    .book-list-item {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: none;
+        border-radius: 10px;
+        padding: 1rem;
+        transition: var(--transition-normal);
+    }
+    
+    .book-list-item:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        transform: translateX(-5px);
+    }
+    
+    .book-cover-sm {
+        position: relative;
+        overflow: hidden;
+        border-radius: 5px;
+    }
+    
+    .list-actions {
+        width: 100%;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const gridView = document.getElementById('books-grid');
+        const listView = document.getElementById('books-list');
+        const gridButton = document.querySelector('.view-option[data-view="grid"]');
+        const listButton = document.querySelector('.view-option[data-view="list"]');
+        
+        // Switch between grid and list views
+        gridButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            gridView.classList.remove('d-none');
+            listView.classList.add('d-none');
+            gridButton.classList.add('active');
+            listButton.classList.remove('active');
+        });
+        
+        listButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            gridView.classList.add('d-none');
+            listView.classList.remove('d-none');
+            listButton.classList.add('active');
+            gridButton.classList.remove('active');
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
